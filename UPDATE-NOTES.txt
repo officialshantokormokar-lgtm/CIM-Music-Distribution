@@ -1,0 +1,22 @@
+CIM Music Distribution – Phase 1 repair notes
+
+IMPORTANT: Before deploying this ZIP, open Supabase SQL Editor and run supabase/cim-payment-fix.sql. The migration adds payment amount/review fields, restores the paid-plan activation trigger, and adds the artist correction note field.
+
+Included in this update:
+- Plan checkout flow: select bKash/Nagad/Rocket/Bank, show destination details, enter transaction ID, submit pending payment request, and receive success/error modal.
+- Artist dashboard: pending payment count and payment transaction/status/administrator feedback history.
+- Admin payment review: pending count, artist/plan/method/transaction/amount details, approve/reject controls and required rejection feedback.
+- Paid plan approval activates the subscription through the database trigger for 30 days.
+- Artist logout control.
+- Country selection updates the phone prefix instead of retaining the previous prefix.
+- Release correction screen shows assigned UPC and stores the artist correction note.
+- Light colorful interface and motion effects with reduced-motion accessibility support.
+
+Deployment checklist:
+1. Run the SQL migration in Supabase.
+2. Configure the existing .env.local values from .env.example.
+3. Install dependencies with npm install.
+4. Run npm run build and resolve any environment-specific errors.
+5. Test one paid plan request with a test artist and approve/reject it from Admin.
+
+The payment request workflow requires the SQL migration. This package has not been verified against your live Supabase project or payment accounts.

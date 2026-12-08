@@ -1,0 +1,17 @@
+export const plans = [
+ { id:'free', name:'Free Plan', price:0, artists:1, uploads:3, royalty:55, labels:0, oac:false, support:false, delivery:'10–15 days' },
+ { id:'basic', name:'Basic Plan', price:199, artists:1, uploads:10, royalty:65, labels:0, oac:false, support:false, delivery:'7 days' },
+ { id:'pro', name:'Pro Plan', price:599, artists:5, uploads:null, royalty:90, labels:2, oac:true, support:false, delivery:'3 days' },
+ { id:'commercial', name:'Commercial Plan', price:1275, artists:null, uploads:null, royalty:100, labels:null, oac:true, support:true, delivery:'3 days' },
+] as const;
+export const paymentMethods = [
+ { id:'bkash', name:'bKash', number:'01628376191' },
+ { id:'nagad', name:'Nagad', number:'01409600510' },
+ { id:'rocket', name:'Rocket', number:'016283761913' },
+ { id:'bank', name:'Wire Transfer', accounts:['Islami Bank PLC: 20501480206975615','Dutch Bangla Bank: 1891580014660','City Bank: 2395055613001'] }
+] as const;
+export const platforms = ['Amazon','Anghami','Audiomack','AWA','Boomplay','Deezer','Facebook Audio Library','Facebook Rights Manager','Flo','iHeartRadio','iMusica','iTunes / Apple Music','JioSaavn','JOOX','Mixcloud','NetEase','Nuuday','Pandora','Pretzel','Snap','SoundCloud','Spotify','Tencent','Tidal','TikTok','YouTube Content ID','YouTube Music'];
+export const genres = ['Alternative','Ambient','Blues','Children’s Music','Classical','Comedy','Country','Dance','Disco','Drum & Bass','Dubstep','Electronic','Folk','Funk','Gospel','Hip-Hop','House','Indie','Jazz','K-Pop','Latin','Metal','New Age','Opera','Pop','R&B','Reggae','Rock','Soul','Soundtrack','Techno','Traditional','World','Afrobeat','Bollywood','Christian','Chillout','Instrumental','Punk','Ska'];
+export const subGenres: Record<string,string[]> = {
+ 'Alternative':['Alternative Rock','Indie Rock','Grunge','Shoegaze'], Ambient:['Ambient','Dark Ambient','Downtempo'], Blues:['Blues Rock','Chicago Blues','Delta Blues'], 'Children’s Music':['Educational','Nursery Rhymes','Sing-Along'], Classical:['Baroque','Chamber','Orchestral','Piano'], Comedy:['Comedy','Parody'], Country:['Country Pop','Country Rock','Bluegrass'], Dance:['Dance Pop','EDM','Club'], Disco:['Disco','Nu-Disco'], 'Drum & Bass':['Liquid','Jungle','Neurofunk'], Dubstep:['Brostep','Melodic Dubstep'], Electronic:['Electro','Synthwave','Experimental'], Folk:['Acoustic Folk','Contemporary Folk'], Funk:['Funk','P-Funk'], Gospel:['Contemporary Gospel','Traditional Gospel'], 'Hip-Hop':['Trap','Boom Bap','Conscious Hip-Hop','Drill'], House:['Deep House','Tech House','Progressive House'], Indie:['Indie Pop','Indie Folk'], Jazz:['Bebop','Smooth Jazz','Fusion'], 'K-Pop':['K-Pop','K-R&B'], Latin:['Reggaeton','Salsa','Bachata'], Metal:['Heavy Metal','Metalcore','Death Metal'], 'New Age':['Meditation','Healing'], Opera:['Opera','Vocal Classical'], Pop:['Dance Pop','Indie Pop','Electropop','Teen Pop'], 'R&B':['Contemporary R&B','Neo-Soul','Soul'], Reggae:['Roots Reggae','Dancehall','Dub'], Rock:['Hard Rock','Alternative Rock','Pop Rock'], Soul:['Classic Soul','Neo-Soul'], Soundtrack:['Film Score','TV Soundtrack','Game Music'], Techno:['Detroit Techno','Minimal Techno','Melodic Techno'], Traditional:['Folk Traditional','Regional'], World:['World Fusion','Afro-Cuban'], Afrobeat:['Afrobeats','Afropop'], Bollywood:['Filmi','Indian Pop'], Christian:['Christian Pop','Worship'], Chillout:['Lounge','Trip-Hop'], Instrumental:['Piano','Guitar','Orchestral'], Punk:['Pop Punk','Hardcore Punk'], Ska:['Ska','2 Tone']
+};

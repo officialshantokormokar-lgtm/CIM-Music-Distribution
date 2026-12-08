@@ -1,0 +1,40 @@
+import Shell from '@/components/Shell';
+import { supabaseServer } from '@/lib/supabase/server';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import PlanStatus from '@/components/PlanStatus';
+import { ArrowUpRight, AudioLines, BadgeCheck, CircleAlert, Disc3, Headphones, Plus, Wallet, Youtube } from 'lucide-react';
+
+export default async function Dashboard(){
+  const sb=await supabaseServer();
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user) redirect('/login');
+  const {data:profile}=await sb.from('profiles').select('full_name,temporary_stop,role,artist_name').eq('id',user.id).maybeSingle();
+  if(profile?.role==='admin') redirect('/admin');
+  const [{data:releases},{data:payments},{data:sub},{data:deliveries},{data:royalties}]=await Promise.all([
+    sb.from('releases').select('id,title,status,admin_note,created_at,kind').eq('artist_id',user.id).order('created_at',{ascending:false}).limit(20),
+    sb.from('payment_requests').select('id,plan_id,status,method,transaction_id,admin_note,created_at').eq('artist_id',user.id).order('created_at',{ascending:false}).limit(5),
+    sb.from('subscriptions').select('plan_id,status,started_at,expires_at').eq('artist_id',user.id).eq('status','active').order('expires_at',{ascending:false}).limit(1).maybeSingle(),
+    sb.from('delivery_records').select('id,status').eq('artist_id',user.id),
+    sb.from('royalty_statements').select('net_amount,currency').eq('artist_id',user.id),
+  ]);
+  const needsAction=(releases||[]).filter(x=>['In Issue','Rejected','Error'].includes(x.status));
+  const live=(deliveries||[]).filter(x=>x.status==='live').length;
+  const currency=royalties?.[0]?.currency||'USD';
+  const totalRoyalty=(royalties||[]).filter(x=>x.currency===currency).reduce((sum,x)=>sum+Number(x.net_amount||0),0);
+  const shortcuts=[{href:'/release/single',icon:Plus,title:'Submit a release',sub:'Start a new single'},{href:'/catalog',icon:Disc3,title:'Music catalog',sub:'Manage your releases'},{href:'/royalties',icon:Wallet,title:'Royalties',sub:'View statements & earnings'},{href:'/support',icon:Headphones,title:'Get support',sub:'Talk to our team'}];
+  return <Shell>
+    <section className="cim-page-heading">
+      <div><p className="cim-overline">ARTIST WORKSPACE / OVERVIEW</p><h1>Good to see you, {profile?.artist_name||profile?.full_name||'Artist'}.</h1><p>Manage your music releases, distribution status and earnings from one workspace.</p>{profile?.temporary_stop&&<p className="cim-account-alert">Your account is temporarily paused. Contact support for assistance.</p>}</div>
+      <Link href="/release/single" className="cim-primary-action"><Plus size={16}/> Create a release <ArrowUpRight size={15}/></Link>
+    </section>
+    <PlanStatus plan={sub?.plan_id||'Free'} expires={sub?.expires_at||null}/>
+    <section className="cim-metric-grid mt-5">
+      {[{label:'Total releases',value:String(releases?.length||0),hint:'In your catalog',icon:Disc3},{label:'Pending payments',value:String((payments||[]).filter(x=>x.status==='pending').length),hint:'Awaiting admin verification',icon:Wallet},{label:'Live on DSPs',value:String(live),hint:'Store delivery records',icon:BadgeCheck},{label:'Needs your attention',value:String(needsAction.length),hint:'Fix & resubmit',icon:CircleAlert},{label:'Royalty statements',value:`${currency} ${totalRoyalty.toFixed(2)}`,hint:'Total net statements',icon:Wallet}].map(x=><div className="cim-metric-card card p-5" key={x.label}><div className="flex items-center justify-between"><span className="text-xs font-semibold text-slate-500">{x.label}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-violet-50 text-violet-600"><x.icon size={18}/></span></div><p className="mt-4 text-2xl font-black tracking-tight">{x.value}</p><p className="mt-1 text-[11px] text-slate-400">{x.hint}</p></div>)}
+    </section>
+    <section className="cim-quick-actions mt-7"><div className="mb-4 flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-violet-600">Your tools</p><h2 className="mt-1 text-xl font-extrabold tracking-tight">Make your next move</h2></div><Link href="/catalog" className="text-xs font-bold text-violet-700">View catalog ↗</Link></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{shortcuts.map(x=><Link href={x.href} key={x.href} className="card group flex items-center gap-4 p-4 hover:-translate-y-1 hover:border-violet-200"><span className="grid h-11 w-11 place-items-center rounded-xl bg-violet-50 text-violet-700"><x.icon size={20}/></span><span className="min-w-0 flex-1"><b className="block text-sm">{x.title}</b><small className="mt-1 block text-[11px] text-slate-500">{x.sub}</small></span><ArrowUpRight size={16} className="text-slate-300 group-hover:text-violet-600"/></Link>)}</div></section>
+    {needsAction.length>0&&<section className="card mt-7 border-amber-200 bg-amber-50/50 p-5"><div className="flex items-center gap-2"><CircleAlert className="text-amber-600" size={18}/><h2 className="font-extrabold">Action required ({needsAction.length})</h2></div>{needsAction.map(x=><div key={x.id} className="mt-3 border-t border-amber-200/70 pt-3"><div className="flex flex-wrap justify-between gap-2"><b className="text-sm">{x.title}</b><span className="text-xs font-bold text-amber-700">{x.status}</span></div><p className="mt-1 text-xs text-slate-600">Admin feedback: {x.admin_note||'Please contact support for details.'}</p><Link className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-violet-700" href={`/release/edit/${x.id}`}>Edit and resubmit <ArrowUpRight size={13}/></Link></div>)}</section>}
+    <section className="cim-data-panel card mt-7 p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-violet-600">Release activity</p><h2 className="mt-1 text-xl font-extrabold">Your latest releases</h2></div><Link href="/catalog" className="text-xs font-bold text-violet-700">Open catalog ↗</Link></div>{releases?.length?releases.map(x=><div key={x.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 py-4"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-500"><Disc3 size={18}/></span><div><b className="block text-sm">{x.title}</b><span className="text-[11px] text-slate-400">{String(x.kind||'release').toUpperCase()}</span>{x.admin_note&&<p className="mt-1 text-xs text-slate-500">Admin: {x.admin_note}</p>}</div></div><div className="flex items-center gap-3"><span className="rounded-full bg-violet-50 px-3 py-1.5 text-[10px] font-bold text-violet-700">{x.status}</span>{['In Issue','Rejected','Error'].includes(x.status)&&<Link className="text-xs font-bold text-violet-700" href={`/release/edit/${x.id}`}>Edit ↗</Link>}</div></div>):<div className="rounded-xl border border-dashed border-slate-200 py-10 text-center"><Disc3 className="mx-auto text-slate-300" size={27}/><p className="mt-3 text-sm font-semibold">Your catalog is waiting for its first release.</p><Link href="/release/single" className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-violet-700">Submit your first song <ArrowUpRight size={14}/></Link></div>}</section>
+    <section className="card mt-6 p-6"><div className="mb-3 flex items-center gap-2"><Wallet size={18} className="text-violet-600"/><h2 className="font-extrabold">Plan payment history</h2></div>{payments?.length?payments.map(p=><div className="flex justify-between border-t py-3 text-xs" key={p.id}><span className="font-semibold">{p.plan_id}</span><span className="text-slate-500">{p.method?.toUpperCase()} · TXN {p.transaction_id}</span><b className="capitalize text-slate-600">{p.status}</b>{p.admin_note&&<p className="mt-1 text-xs text-rose-600">Admin feedback: {p.admin_note}</p>}</div>):<p className="text-xs text-slate-500">No payment requests yet. <Link href="/plans" className="font-bold text-violet-700">Explore plans</Link></p>}</section>
+  </Shell>;
+}

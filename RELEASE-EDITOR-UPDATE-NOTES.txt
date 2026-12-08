@@ -1,0 +1,24 @@
+CIM Music - Full Release Edit & Resubmit Update
+
+Changes:
+- Replaced the title-only correction screen with a full metadata editor matching the fields in the existing Single/EP submission form.
+- Existing track metadata, artist credits, genre, label, P/C lines, distribution platforms, artwork path and audio paths are loaded into the editor.
+- Supports 1-track Single and up to 15-track EP editing, including adding/removing EP tracks.
+- Artists can optionally replace artwork/audio; existing storage paths are retained if no replacement is selected.
+- Resubmission sends the release back to Under Review. Admin status, UPC and admin feedback remain protected.
+- Added SQL migration: supabase/cim-release-full-editor-fix.sql
+
+IMPORTANT:
+1. Back up your current project first.
+2. Replace project files with this ZIP, but keep your own .env.local.
+3. Run supabase/cim-release-full-editor-fix.sql once in Supabase SQL Editor.
+4. Restart: npm run dev
+5. Test with a rejected/issue release before using real releases.
+
+Workflow safety:
+- Only In Issue, Rejected and Error releases are editable by the artist.
+- Approved/Distributed releases are intentionally locked because changing metadata after approval can make delivered DSP data inconsistent. If a correction is needed, admin should change the release to In Issue; the artist can then edit and resubmit.
+
+Validation:
+- Source files and ZIP structure checked.
+- Full TypeScript/Next production build could not be completed in this environment because dependency installation timed out and type packages were unavailable.
